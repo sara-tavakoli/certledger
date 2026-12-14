@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CertLedger · Certificate verifier</title>
+  <meta name="description" content="Check whether a calibration or conformity certificate is registered, valid, revoked or superseded.">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23143d38'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/jsQR-1.4.0.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top__row">
+      <a class="brand" href="./" aria-label="CertLedger home">
+        <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><path d="M9 16.5l4.5 4.5L23 11" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>CertLedger</span>
+      </a>
+      <p class="net" id="net" aria-live="polite"><span class="net__dot"></span><span id="net-label">Connecting…</span></p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>Is this certificate genuine?</h1>
+      <p class="lede">Drop the certificate file below. Its fingerprint is computed on this device and checked
+        against the public registry. The file itself is never uploaded.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="check-heading">
+      <h2 id="check-heading" class="visually-hidden">Check a certificate</h2>
+
+      <label class="drop" id="drop" for="file-input">
+        <input id="file-input" type="file" multiple class="visually-hidden">
+        <svg class="drop__icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 15V4m0 0l-4 4m4-4l4 4M5 15v3a2 2 0 002 2h10a2 2 0 002-2v-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="drop__title">Drop a certificate file here, or <u>choose a file</u></span>
+        <span class="drop__hint">PDF, DCC XML or any other format. For certificates issued in a batch, add the
+          <code>.receipt.json</code> that came with it.</span>
+      </label>
+
+      <div class="alt">
+        <form class="lookup" id="lookup">
+          <label for="cert-number">Or look up a certificate number</label>
+          <div class="lookup__row">
+            <input id="cert-number" name="id" autocomplete="off" spellcheck="false" placeholder="e.g. CAL-2026-0001">
+            <button type="submit">Look up</button>
+          </div>
+        </form>
+        <div class="scan">
+          <span class="scan__label">Or scan its QR code</span>
+          <div class="scan__row">
+            <button type="button" id="scan-btn" class="secondary">Use camera</button>
+            <label class="secondary button-like" for="qr-image">QR image…</label>
+            <input id="qr-image" type="file" accept="image/*" class="visually-hidden">
+          </div>
+        </div>
+      </div>
+
+      <div class="camera" id="camera" hidden>
+        <video id="video" playsinline muted></video>
+        <button type="button" id="camera-stop" class="secondary">Stop camera</button>
+      </div>
+    </section>
+
+    <section id="result" class="result" aria-live="polite" hidden></section>
+
+    <section id="samples" class="samples" hidden>
+      <h2>Try it with the demo certificates</h2>
+      <p>Download a file, then drop it above. Each one shows a different outcome.</p>
+      <ul id="sample-list"></ul>
+    </section>
+
+    <section class="explain">
+      <h2>What this check proves, and what it does not</h2>
+      <div class="explain__grid">
+        <div>
+          <h3>It proves</h3>
+          <ul>
+            <li>The file is byte-for-byte identical to one an accredited issuer registered.</li>
+            <li>Which issuer registered it, and when.</li>
+            <li>Whether the issuer has since revoked or replaced it, or it has expired.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>It does not prove</h3>
+          <ul>
+            <li>That the measurements in the certificate are correct.</li>
+            <li>That the person showing it to you is its rightful holder.</li>
+            <li>Anything about a printed copy, or a file that has been re-saved or re-exported.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>Registry contract <a id="registry-link" href="#" rel="noopener">–</a>. Only document fingerprints (SHA-256) and hashed
+        certificate numbers are stored on chain, never documents or personal data.</p>
+    </div>
+  </footer>
+</body>
+</html>
