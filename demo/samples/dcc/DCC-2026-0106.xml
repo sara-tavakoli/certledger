@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SAMPLE DOCUMENT - FOR DEMONSTRATION ONLY - NOT A REAL CERTIFICATE -->
+<dcc:digitalCalibrationCertificate xmlns:dcc="https://ptb.de/dcc" xmlns:si="https://ptb.de/si" schemaVersion="3.2.1">
+  <dcc:administrativeData>
+    <dcc:coreData>
+      <dcc:uniqueIdentifier>DCC-2026-0106</dcc:uniqueIdentifier>
+      <dcc:beginPerformanceDate>2026-11-30</dcc:beginPerformanceDate>
+      <dcc:endPerformanceDate>2026-11-30</dcc:endPerformanceDate>
+    </dcc:coreData>
+    <dcc:calibrationLaboratory><dcc:name>Example Calibration Laboratory (fictional)</dcc:name></dcc:calibrationLaboratory>
+    <dcc:items><dcc:item><dcc:name>Platinum resistance thermometer</dcc:name>
+      <dcc:identifications><dcc:identification><dcc:value>PRT-7006</dcc:value></dcc:identification></dcc:identifications>
+    </dcc:item></dcc:items>
+  </dcc:administrativeData>
+  <dcc:measurementResults><dcc:measurementResult><dcc:results><dcc:result>
+    <dcc:name>Temperature deviation at 100 C</dcc:name>
+    <si:real><si:value>0.016</si:value><si:unit>\kelvin</si:unit>
+      <si:expandedUnc><si:uncertainty>0.012</si:uncertainty><si:coverageFactor>2</si:coverageFactor></si:expandedUnc>
+    </si:real>
+  </dcc:result></dcc:results></dcc:measurementResult></dcc:measurementResults>
+</dcc:digitalCalibrationCertificate>

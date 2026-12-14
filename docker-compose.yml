@@ -1,0 +1,43 @@
+# One-command demo:  docker compose up
+# Then open http://localhost:8080 and try the sample certificates listed on the page.
+services:
+  anvil:
+    image: ghcr.io/foundry-rs/foundry:v1.10.1
+    entrypoint: ["anvil", "--host", "0.0.0.0", "--chain-id", "31337"]
+    ports:
+      - "127.0.0.1:8545:8545"
+    healthcheck:
+      test: ["CMD", "cast", "block-number", "--rpc-url", "http://127.0.0.1:8545"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  seed:
+    build:
+      context: .
+      dockerfile: docker/seed.Dockerfile
+    depends_on:
+      anvil:
+        condition: service_healthy
+    command:
+      - --rpc-url=http://anvil:8545
+      - --public-rpc-url=http://localhost:8545
+      - --samples=/app/demo/samples
+      - --out=/runtime
+    volumes:
+      - runtime:/runtime
+
+  web:
+    image: nginx:1.27-alpine
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+      - runtime:/usr/share/nginx/html/runtime:ro
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  runtime:
