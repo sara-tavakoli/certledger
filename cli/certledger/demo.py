@@ -61,9 +61,14 @@ def main(argv: list[str] | None = None) -> None:
     admin, lab, body = (Account.from_key(k) for k in ANVIL_KEYS)
     samples = Path(args.samples)
     out = Path(args.out)
-    if out.exists():
-        shutil.rmtree(out)
-    (out / "samples").mkdir(parents=True)
+    # Empty the output directory but keep it: in Docker it is a volume mount point.
+    out.mkdir(parents=True, exist_ok=True)
+    for child in out.iterdir():
+        if child.is_dir() and not child.is_symlink():
+            shutil.rmtree(child)
+        else:
+            child.unlink()
+    (out / "samples").mkdir()
     (out / "receipts").mkdir()
 
     deploy_block = w3.eth.block_number

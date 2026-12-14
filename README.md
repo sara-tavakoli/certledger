@@ -40,7 +40,7 @@ edited by one digit, revoked, superseded, expired, and batch-issued with a Merkl
 
 ```bash
 make demo          # local chain + seeded certificates + verifier on :8080
-make test          # 53 Solidity tests (unit, fuzz, invariant) + 69 Python tests
+make test          # 53 Solidity tests (unit, fuzz, invariant) + 70 Python tests
 ```
 
 ## How it works

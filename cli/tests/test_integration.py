@@ -221,3 +221,21 @@ def test_registry_wrapper_rejects_without_account(chain):
     reg = Registry(chain["w3"], chain["reg"].address)
     with pytest.raises(RegistryError):
         reg.issue(b"\x01" * 32, b"\x02" * 32, 0)
+
+
+def test_demo_seeder_runs_twice_into_the_same_directory(anvil_url, tmp_path):
+    """The seeder empties its output directory in place (in Docker it is a volume mount point)."""
+    from pathlib import Path
+
+    from certledger import demo
+
+    samples = Path(__file__).resolve().parents[2] / "demo" / "samples"
+    out = tmp_path / "runtime"
+    out.mkdir()
+    (out / "stale.txt").write_text("left over")
+    for _ in range(2):
+        demo.main(["--rpc-url", anvil_url, "--samples", str(samples), "--out", str(out)])
+    assert not (out / "stale.txt").exists()
+    config = json.loads((out / "config.json").read_text())
+    assert config["chainId"] == 31337 and len(config["samples"]) == 10
+    assert (out / "receipts" / "DCC-2026-0105.receipt.json").exists()
