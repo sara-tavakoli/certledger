@@ -1,0 +1,83 @@
+name: CI
+
+permissions:
+  contents: read
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  FOUNDRY_VERSION: v1.10.1
+
+jobs:
+  contracts:
+    name: Contracts (fmt, build, unit + fuzz + invariant)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - run: forge fmt --check
+      - run: forge build --sizes
+      - name: forge test (CI profile, 10k fuzz runs)
+        run: forge test -vvv
+        env:
+          FOUNDRY_PROFILE: ci
+
+  cli:
+    name: Issuer CLI (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e "cli[dev]"
+      - run: ruff check cli scripts && ruff format --check cli scripts
+      - name: ABI in the CLI and verifier matches the contract
+        run: ./scripts/export-abi.sh && git diff --exit-code -- cli/certledger/abi web/js/abi.js
+      - run: pytest cli -q
+
+  demo:
+    name: docker compose demo (end to end)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker compose up -d --build
+      - name: Wait for the seeded verifier
+        run: |
+          for i in $(seq 1 90); do
+            curl -fsS http://localhost:8080/runtime/config.json -o config.json && break
+            sleep 2
+          done
+          cat config.json
+          curl -fsS http://localhost:8080/ | grep -q "Is this certificate genuine"
+      - name: Verify the demo certificates against the chain
+        run: |
+          pip install -q ./cli
+          export CERTLEDGER_REGISTRY=$(jq -r .registry config.json)
+          certledger verify demo/samples/CAL-2026-0001.pdf
+          if certledger verify demo/samples/CAL-2026-0001-edited.pdf; then exit 1; fi
+          certledger --json verify demo/samples/CAL-2026-0002.pdf | jq -e '.status == "revoked"'
+          curl -fsS http://localhost:8080/runtime/receipts/DCC-2026-0101.receipt.json -o receipt.json
+          certledger verify demo/samples/dcc/DCC-2026-0101.xml --receipt receipt.json
+      - if: failure()
+        run: docker compose logs
