@@ -1,0 +1,38 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.28"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 10_000
+remappings = [
+    "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+    "forge-std/=lib/forge-std/src/",
+]
+fs_permissions = [{ access = "read-write", path = "./deployments" }]
+
+[profile.default.fuzz]
+runs = 1_000
+
+[profile.default.invariant]
+runs = 128
+depth = 64
+fail_on_revert = true
+
+[profile.ci.fuzz]
+runs = 10_000
+
+[profile.ci.invariant]
+runs = 256
+depth = 128
+fail_on_revert = true
+
+[fmt]
+line_length = 110
+
+[lint]
+# Expiry is a calendar date: validator timestamp drift of a few seconds does not matter here.
+# uint40 holds Unix time until the year 36812, so uint40(block.timestamp) cannot truncate.
+# Tests read block.timestamp after vm.warp on purpose; that is only unsafe under via_ir, which is off.
+exclude_lints = ["block-timestamp", "unsafe-typecast", "environment-read-across-mutation"]

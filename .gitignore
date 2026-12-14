@@ -1,0 +1,27 @@
+# Foundry
+cache/
+out/
+/broadcast/*/31337/
+/broadcast/**/dry-run/
+
+# Local chain deployments (public testnet records are committed)
+deployments/31337.json
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Demo runtime data written by the seeder
+web/runtime/
+
+# Tools
+.playwright-cli/
+.DS_Store
+
+# Secrets
+.env
+.env.*
+!.env.example
