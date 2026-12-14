@@ -1,0 +1,8 @@
+# Lint settings for scripts/ (cli/ has the same settings in cli/pyproject.toml).
+line-length = 100
+target-version = "py310"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+# The sample generator embeds document templates verbatim; long lines there are data.
+per-file-ignores = { "scripts/make_samples.py" = ["E501"] }
